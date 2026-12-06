@@ -25,6 +25,12 @@ class TelegramLoginIn(BaseModel):
     init_data: str = Field(min_length=10)
 
 
+class GoogleLoginIn(BaseModel):
+    """The ID token (credential) handed back by Google Identity Services."""
+
+    credential: str = Field(min_length=20)
+
+
 class RefreshIn(BaseModel):
     refresh_token: str
 

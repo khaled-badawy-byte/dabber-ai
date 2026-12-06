@@ -40,6 +40,8 @@ class Settings(BaseSettings):
     telegram_init_data_max_age_seconds: int = 3600
 
     # --- auth ---
+    # Google Identity Services: only the public client id is needed (ID-token flow).
+    google_client_id: str | None = None
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 720
     refresh_token_days: int = 30
@@ -71,7 +73,7 @@ class Settings(BaseSettings):
     # --- paths ---
     upload_dir: str = "uploads"
 
-    @field_validator("ai_api_base_url", "ai_api_key", "ai_model", mode="before")
+    @field_validator("ai_api_base_url", "ai_api_key", "ai_model", "google_client_id", mode="before")
     @classmethod
     def _blank_to_none(cls, v):
         if isinstance(v, str) and not v.strip():

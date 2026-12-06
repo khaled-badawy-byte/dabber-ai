@@ -45,6 +45,10 @@ export const api = {
     http.post("/auth/login", { identifier, password }).then((r) => r.data),
   telegram: (init_data: string) =>
     http.post("/auth/telegram", { init_data }).then((r) => r.data),
+  googleConfig: () =>
+    http.get("/auth/google/config").then((r) => r.data),
+  google: (credential: string) =>
+    http.post("/auth/google", { credential }).then((r) => r.data),
   me: () => http.get("/auth/me").then((r) => r.data),
   workspaces: () => http.get("/workspaces").then((r) => r.data),
   currentWorkspace: () => http.get("/workspaces/current").then((r) => r.data),

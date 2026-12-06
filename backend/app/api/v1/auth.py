@@ -8,10 +8,12 @@ from app.api.deps import client_ip, current_user, get_session
 from app.core.config import settings
 from app.core.errors import RateLimitError
 from app.core.rate_limit import InMemoryRateLimiter
+from app.core.google_auth import verify_credential
 from app.core.telegram_auth import verify_init_data
 from app.models.user import User
 from app.schemas.auth import (
     AuthOut,
+    GoogleLoginIn,
     LoginIn,
     MembershipOut,
     RefreshIn,
@@ -86,6 +88,36 @@ def telegram_login(payload: TelegramLoginIn, session: Session = Depends(get_sess
         settings.telegram_init_data_max_age_seconds,
     )
     user, tokens, workspace = auth_service.login_with_telegram(session, identity)
+    return _auth_payload(user, workspace, tokens, session)
+
+
+@router.get("/google/config")
+def google_config() -> dict:
+    """Public: tells the login page whether to show the Google button."""
+    return {
+        "enabled": bool(settings.google_client_id),
+        "client_id": settings.google_client_id,
+    }
+
+
+@router.post("/google", response_model=AuthOut)
+def google_login(
+    payload: GoogleLoginIn,
+    request: Request,
+    session: Session = Depends(get_session),
+):
+    _login_limiter.check(f"google:{client_ip(request)}")
+    identity = verify_credential(payload.credential, settings.google_client_id)
+    user, tokens, workspace = auth_service.login_with_google(session, identity)
+    audit.record(
+        session,
+        workspace_id=workspace.id if workspace else None,
+        user_id=user.id,
+        action="login",
+        entity_type="user",
+        entity_id=user.id,
+        ip=client_ip(request),
+    )
     return _auth_payload(user, workspace, tokens, session)
 
 

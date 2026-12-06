@@ -27,6 +27,7 @@ def health(session: Session = Depends(get_session)) -> dict:
         "database": {"ok": db_ok, "error": db_error},
         "ai": {"enabled": cfg.enabled, "provider": cfg.provider},
         "telegram": {"configured": bool(settings.telegram_bot_token)},
+        "google": {"enabled": bool(settings.google_client_id)},
         "payments": {"online_enabled": False, "mode": "manual_admin_activation"},
         "env": settings.env,
     }

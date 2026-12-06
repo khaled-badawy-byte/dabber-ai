@@ -9,6 +9,7 @@ interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   loginWithTelegram: (initData: string) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
   refresh: () => Promise<void>;
   switchWorkspace: (id: string) => Promise<void>;
@@ -61,6 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading,
       login: async (email, password) => afterLogin(await api.login(email, password)),
       loginWithTelegram: async (initData) => afterLogin(await api.telegram(initData)),
+      loginWithGoogle: async (credential) => afterLogin(await api.google(credential)),
       logout: () => {
         store.token = "";
         store.workspace = "";

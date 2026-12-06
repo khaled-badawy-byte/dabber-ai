@@ -15,6 +15,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
+from app.core.google_auth import GoogleIdentity
 from app.core.telegram_auth import TelegramIdentity
 from app.core.utils import utcnow
 from app.models.user import User, Workspace
@@ -146,6 +147,40 @@ def login_with_telegram(session: Session, identity: TelegramIdentity) -> tuple[U
         )
     else:
         workspace = owned[0][0]
+    return user, _tokens(user), workspace
+
+
+def login_with_google(
+    session: Session, identity: GoogleIdentity
+) -> tuple[User, dict, Workspace]:
+    """Sign in with a verified Google identity, creating the account on first use."""
+    user = session.execute(
+        select(User).where(User.email == identity.email)
+    ).scalar_one_or_none()
+
+    if user is None:
+        full_name = (identity.name or "").strip() or "مستخدم دَبِّر"
+        user, workspace = register(
+            session,
+            full_name=full_name,
+            password="",  # Google accounts sign in with Google, never with a password
+            email=identity.email,
+            workspace_name=f"نشاط {full_name}".strip(),
+        )
+        return user, _tokens(user), workspace
+
+    if not user.is_active:
+        raise AuthError("الحساب موقوف. كلم الدعم")
+    user.last_login_at = utcnow()
+    session.flush()
+
+    owned = workspaces.list_for_user(session, user.id)
+    if owned:
+        workspace = owned[0][0]
+    else:
+        workspace = workspaces.create_workspace(
+            session, owner=user, name=f"نشاط {user.full_name}".strip()
+        )
     return user, _tokens(user), workspace
 
 
