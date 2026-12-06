@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0f19;
+  --surface: #1a1f2e;
+  --text: #ffffff;
+  --muted: #a7b2c5;
+}
+html.light {
+  color-scheme: light;
+  --bg: #f6f8fc;
+  --surface: #ffffff;
+  --text: #0b0f19;
+  --muted: #5b6577;
+}
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Cairo, Tajawal, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+@layer components {
+  .card { @apply rounded-2xl border border-white/5 bg-[color:var(--surface)] p-4 shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50; }
+  .btn-primary { @apply btn bg-gradient-to-l from-brand to-brand-violet text-white; }
+  .btn-ghost { @apply btn border border-white/10 bg-transparent text-[color:var(--text)]; }
+  .btn-danger { @apply btn bg-red-500/15 text-red-400; }
+  .input { @apply w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-[color:var(--text)] outline-none placeholder:text-muted focus:border-brand; }
+  .label { @apply mb-1 block text-xs font-semibold text-muted; }
+  .badge { @apply inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold; }
+  .row { @apply flex items-center justify-between border-b border-white/5 py-3 last:border-0; }
+  .skeleton { @apply animate-pulse rounded-xl bg-white/10; }
+}
