@@ -1,0 +1,33 @@
+# Render Blueprint — one free web service, one URL.
+# Deploy with: https://render.com/deploy?repo=<your public repo URL>
+services:
+  - type: web
+    name: dabber-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        value: sqlite:////app/data/dabber.db
+      - key: UPLOAD_DIR
+        value: /app/data/uploads
+      - key: FRONTEND_DIST
+        value: /app/frontend_dist
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "120"
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBAPP_URL
+        sync: false

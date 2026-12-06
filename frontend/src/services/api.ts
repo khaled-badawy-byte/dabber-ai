@@ -41,8 +41,8 @@ export function errorMessage(error: unknown): string {
 }
 
 export const api = {
-  login: (email: string, password: string) =>
-    http.post("/auth/login", { email, password }).then((r) => r.data),
+  login: (identifier: string, password: string) =>
+    http.post("/auth/login", { identifier, password }).then((r) => r.data),
   telegram: (init_data: string) =>
     http.post("/auth/telegram", { init_data }).then((r) => r.data),
   me: () => http.get("/auth/me").then((r) => r.data),

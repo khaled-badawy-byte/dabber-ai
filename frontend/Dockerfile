@@ -2,9 +2,9 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm ci || echo '[replay: npm install skipped]'
+RUN npm ci
 COPY . .
-RUN echo '[replay: npm build skipped]'
+RUN npm run build
 
 # --- serve it behind nginx, proxying /api to the backend ---
 FROM nginx:1.27-alpine

@@ -20,6 +20,7 @@ from app.core.utils import utcnow
 from app.database.session import create_all, session_scope
 from app.services import auth as auth_service
 from app.services import subscriptions
+from app.webapp import mount_frontend
 from app.workers import scheduler
 
 log = logging.getLogger("dabber")
@@ -99,15 +100,18 @@ def create_app() -> FastAPI:
     upload_dir = settings.upload_path
     app.mount("/uploads", StaticFiles(directory=str(upload_dir)), name="uploads")
 
-    @app.get("/")
-    def root():
-        return {
-            "name": settings.app_name,
-            "tagline": settings.app_tagline,
-            "version": API_VERSION,
-            "docs": "/docs",
-            "time": utcnow().isoformat() + "Z",
-        }
+    # Single-service deployments: the API serves the built Mini App at "/".
+    if not mount_frontend(app):
+
+        @app.get("/")
+        def root():
+            return {
+                "name": settings.app_name,
+                "tagline": settings.app_tagline,
+                "version": API_VERSION,
+                "docs": "/docs",
+                "time": utcnow().isoformat() + "Z",
+            }
 
     return app
 

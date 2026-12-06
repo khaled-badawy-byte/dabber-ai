@@ -81,6 +81,48 @@ def cmd_demo() -> None:
         print(f"demo ready: login demo@dabber.local / demo12345 (workspace {workspace.id})")
 
 
+def cmd_demo_login() -> None:
+    """Create the demo owner account for a hosted demo.
+
+    Only runs when DEMO_EMAIL and DEMO_PASSWORD are set, so a normal production
+    boot never creates an account nobody asked for. Idempotent.
+    """
+    import os
+
+    email = (os.getenv("DEMO_EMAIL") or "").strip().lower()
+    password = os.getenv("DEMO_PASSWORD") or ""
+    if not email or not password:
+        print("demo-login: skipped (DEMO_EMAIL / DEMO_PASSWORD not set)")
+        return
+    from app.services import crm, inventory, sales
+
+    with session_scope() as session:
+        user = session.query(User).filter(User.email == email).one_or_none()
+        if user is not None:
+            print(f"demo-login: {email} already exists")
+            return
+        user, workspace = auth_service.register(
+            session, full_name="خالد", password=password,
+            email=email, workspace_name="متجر دَبِّر",
+        )
+        p1 = inventory.create_product(
+            session, workspace.id, user_id=user.id, name="تيشيرت قطن أسود",
+            sale_price=250, cost_price=150, quantity=40, min_quantity=10,
+        )
+        inventory.create_product(
+            session, workspace.id, user_id=user.id, name="كاب رياضي",
+            sale_price=120, cost_price=60, quantity=12, min_quantity=5,
+        )
+        customer = crm.create_customer(
+            session, workspace.id, user_id=user.id, name="أحمد سالم", phone="01000000000"
+        )
+        sales.create_sale(
+            session, workspace=workspace, user_id=user.id, role="owner",
+            items=[{"product_id": p1.id, "quantity": 3}], customer_id=customer.id,
+        )
+        print(f"demo-login: created {email} (workspace {workspace.id})")
+
+
 def cmd_expire() -> None:
     print(scheduler.run_once())
 
@@ -89,7 +131,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="DABBER AI CLI")
     parser.add_argument(
         "command",
-        choices=["init-db", "seed", "create-admin", "demo", "expire"],
+        choices=["init-db", "seed", "create-admin", "demo", "demo-login", "expire"],
     )
     args = parser.parse_args(sys.argv[1:2] or ["seed"])
     {
@@ -97,6 +139,7 @@ def main() -> None:
         "seed": cmd_seed,
         "create-admin": cmd_create_admin,
         "demo": cmd_demo,
+        "demo-login": cmd_demo_login,
         "expire": cmd_expire,
     }[args.command]()
 

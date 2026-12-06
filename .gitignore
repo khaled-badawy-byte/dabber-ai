@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 *.db
 *.sqlite3
 __pycache__/
@@ -10,6 +12,7 @@ dist/
 build/
 .pytest_cache/
 .mypy_cache/
-uploads/
+uploads/*
+!uploads/.gitkeep
 *.log
 .DS_Store
